@@ -32,17 +32,21 @@
 - JavaScript/JSX (language)
 
 **Styling & UI:**
-- CSS3 (styling)
-- Tailwind CSS (utility-first styling)
+- CSS3 with custom properties (dark theme, glassmorphism)
+- Google Fonts (Inter, Outfit typefaces)
+- Custom CSS design system (premium gradients, micro-animations)
 
 **Visualization:**
-- Chart.js / Recharts (for charts and graphs)
+- Recharts (interactive charts and graphs)
+- D3.js (advanced data visualization)
+- Lucide React (icon library)
 - Custom gauges (RUL displays)
 - Health badges (status indicators)
 
 **Additional Tools:**
 - HTML5 (markup)
-- Context API (state management)
+- React Router DOM (client-side routing)
+- Vite (build tool & dev server)
 - Axios/Fetch (HTTP client)
 
 ---
