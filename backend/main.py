@@ -86,6 +86,7 @@ from backend.routes.predict import router as predict_router
 from backend.routes.model_metrics import router as model_metrics_router
 from backend.routes.interactions import router as interactions_router
 from backend.routes.db_status import router as db_status_router
+from backend.routes.copilot import router as copilot_router
 
 app.include_router(fleet_router)
 app.include_router(engine_router)
@@ -94,6 +95,7 @@ app.include_router(predict_router)
 app.include_router(model_metrics_router)
 app.include_router(interactions_router)
 app.include_router(db_status_router)
+app.include_router(copilot_router)
 
 
 @app.get("/health")

@@ -1,7 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Plane, BarChart3, Upload, Bell, Cpu,
-  ChevronLeft, ChevronRight, Activity, Sliders, Calendar
+  ChevronLeft, ChevronRight, Activity, Sliders, Calendar,
+  ShieldCheck, ClipboardList
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -9,6 +10,8 @@ const NAV_ITEMS = [
   { path: '/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/whatif', icon: Sliders, label: 'What-If Simulator' },
   { path: '/timeline', icon: Calendar, label: 'Maintenance Timeline' },
+  { path: '/readiness', icon: ShieldCheck, label: 'Mission Readiness' },
+  { path: '/maintenance-plan', icon: ClipboardList, label: 'Maintenance Plan' },
   { path: '/alerts', icon: Bell, label: 'Alert Center' },
   { path: '/upload', icon: Upload, label: 'Upload & Predict' },
   { path: '/model', icon: Cpu, label: 'Model Performance' },

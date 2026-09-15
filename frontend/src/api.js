@@ -169,3 +169,23 @@ export async function fetchFleetExport() {
   if (!res.ok) throw new Error('Failed to fetch export data');
   return res.json();
 }
+
+// ── Copilot ───────────────────────────────────────────────────────────
+
+export async function getReadiness() {
+  const res = await fetch(`${API_BASE}/copilot/readiness`);
+  if (!res.ok) throw new Error('Failed to fetch readiness data');
+  return res.json();
+}
+
+export async function getExplanation(engineId) {
+  const res = await fetch(`${API_BASE}/copilot/explain/${engineId}`);
+  if (!res.ok) throw new Error(`Failed to fetch explanation for engine ${engineId}`);
+  return res.json();
+}
+
+export async function getMaintenancePlan() {
+  const res = await fetch(`${API_BASE}/copilot/maintenance-plan`);
+  if (!res.ok) throw new Error('Failed to fetch maintenance plan');
+  return res.json();
+}

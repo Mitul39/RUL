@@ -15,7 +15,7 @@ import {
     Tooltip,
     XAxis, YAxis,
 } from 'recharts';
-import { addEngineNote, deleteEngineNote, fetchEngineDetail, fetchEngineNotes } from '../api';
+import { addEngineNote, deleteEngineNote, fetchEngineDetail, fetchEngineNotes, getExplanation } from '../api';
 import HealthBadge from '../components/HealthBadge';
 import RULGauge from '../components/RULGauge';
 import { usePredictions } from '../PredictionContext';
@@ -30,6 +30,8 @@ export default function EngineDetail() {
   const [notes, setNotes] = useState([]);
   const [newNote, setNewNote] = useState('');
   const [notesOpen, setNotesOpen] = useState(false);
+  const [copilot, setCopilot] = useState(null);
+  const [copilotLoading, setCopilotLoading] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -53,6 +55,16 @@ export default function EngineDetail() {
     if (!id.startsWith('upload_')) {
       fetchEngineNotes(id).then(setNotes).catch(() => {});
     }
+  }, [id]);
+
+  // Load copilot explanation (skip for uploaded engines — no fleet readiness context)
+  useEffect(() => {
+    if (id.startsWith('upload_')) return;
+    setCopilotLoading(true);
+    getExplanation(id)
+      .then(setCopilot)
+      .catch(() => setCopilot(null))
+      .finally(() => setCopilotLoading(false));
   }, [id]);
 
   const handleAddNote = async () => {
@@ -253,6 +265,58 @@ export default function EngineDetail() {
           </div>
         </div>
       </div>
+
+      {/* ── Copilot Readiness Panel ─────────────────────────────────── */}
+      {!id.startsWith('upload_') && (copilot || copilotLoading) && (
+        <div
+          className="chart-card fade-in"
+          style={{
+            marginBottom: 20,
+            borderLeft: copilot
+              ? copilot.readiness.status === 'NOT_READY'
+                ? '3px solid var(--color-critical)'
+                : copilot.readiness.status === 'AT_RISK'
+                ? '3px solid var(--color-warning)'
+                : '3px solid var(--color-healthy)'
+              : '3px solid var(--border-subtle)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: copilot ? 12 : 0 }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.05em' }}>
+              MISSION READINESS
+            </span>
+            {copilotLoading && (
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Assessing…</span>
+            )}
+            {copilot && (() => {
+              const s = copilot.readiness.status;
+              const color = s === 'NOT_READY' ? 'var(--color-critical)' : s === 'AT_RISK' ? 'var(--color-warning)' : 'var(--color-healthy)';
+              const bg = s === 'NOT_READY' ? 'var(--color-critical-bg)' : s === 'AT_RISK' ? 'var(--color-warning-bg)' : 'var(--color-healthy-bg)';
+              return (
+                <span style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 5,
+                  padding: '3px 10px', borderRadius: 20,
+                  fontSize: '0.72rem', fontWeight: 700,
+                  color, background: bg, border: `1px solid ${color}33`,
+                }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: color, display: 'inline-block' }} />
+                  {s.replace('_', ' ')}
+                </span>
+              );
+            })()}
+            {copilot && (
+              <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {copilot.readiness.cycles_to_mission} cycles to mission window
+              </span>
+            )}
+          </div>
+          {copilot && (
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.65, margin: 0 }}>
+              {copilot.explanation}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="chart-grid">
         {/* RUL Trend */}

@@ -1,95 +1,73 @@
-"""
-Single-command launcher for C-MAPSS RUL Dashboard.
-
-Usage:
-    python start.py              → production mode (serves built frontend)
-    python start.py --dev        → dev mode (auto-rebuilds frontend first)
-    python start.py --build      → rebuild frontend only, then start
-
-Open http://localhost:8000 in your browser.
-"""
 import subprocess
 import sys
 import os
-import socket
-from pathlib import Path
+import threading
+import time
 
-ROOT = Path(__file__).resolve().parent
-FRONTEND_DIR = ROOT / "frontend"
-DIST_DIR = FRONTEND_DIR / "dist"
+def stream_output(pipe, prefix):
+    with pipe:
+        for line in iter(pipe.readline, ''):
+            if line:
+                print(f"{prefix} {line}", end='')
 
-
-def build_frontend():
-    """Run npm build for the React frontend."""
-    print("\n🔨  Building frontend...")
-    result = subprocess.run(
-        ["npm", "run", "build"],
-        cwd=str(FRONTEND_DIR),
-        shell=True,
-    )
-    if result.returncode != 0:
-        print("❌  Frontend build failed!")
+def main():
+    root_dir = os.path.dirname(os.path.abspath(__file__))
+    backend_env = os.environ.copy()
+    backend_env["PYTHONUNBUFFERED"] = "1"
+    
+    # Path to the virtual environment python
+    python_exe = os.path.join(root_dir, ".venv", "Scripts", "python.exe")
+    if not os.path.exists(python_exe):
+        print(f"Error: Virtual environment python not found at {python_exe}")
+        print("Please ensure the backend has been set up properly.")
         sys.exit(1)
-    print("✅  Frontend built → frontend/dist/\n")
-
-
-def _is_port_free(port: int) -> bool:
-    """Return True if localhost:port is available for binding."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            s.bind(("0.0.0.0", port))
-            return True
-        except OSError:
-            return False
-
-
-def _pick_port(preferred_port: int, search_span: int = 20) -> int:
-    """Pick the preferred port if free, else the next available one."""
-    for p in range(preferred_port, preferred_port + search_span):
-        if _is_port_free(p):
-            return p
-    raise RuntimeError(
-        f"No free port found in range {preferred_port}-{preferred_port + search_span - 1}. "
-        "Set PORT to a different value and retry."
+        
+    print("🚀 Starting Backend (FastAPI)...")
+    backend_proc = subprocess.Popen(
+        [python_exe, "-m", "uvicorn", "backend.main:app", "--reload", "--port", "8000"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        cwd=root_dir,
+        env=backend_env
     )
-
-
-def start_server():
-    """Start the uvicorn server."""
-    requested_port = int(os.environ.get("PORT", "8000"))
-    port = _pick_port(requested_port)
-
-    if port != requested_port:
-        print(f"⚠  Port {requested_port} is already in use. Falling back to {port}.")
-
-    print(f"🚀  Starting dashboard at http://localhost:{port}")
-    print(f"📖  API docs at http://localhost:{port}/docs\n")
+    
+    print("🚀 Starting Frontend (Vite)...")
+    npm_cmd = "npm.cmd" if os.name == "nt" else "npm"
+    frontend_dir = os.path.join(root_dir, "frontend")
+    frontend_proc = subprocess.Popen(
+        [npm_cmd, "run", "dev"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        cwd=frontend_dir
+    )
+    
+    # Create threads to stream output to the console with prefixes
+    threading.Thread(target=stream_output, args=(backend_proc.stdout, "[BACKEND] "), daemon=True).start()
+    threading.Thread(target=stream_output, args=(frontend_proc.stdout, "[FRONTEND]"), daemon=True).start()
+    
     try:
-        subprocess.run(
-            [
-                sys.executable, "-m", "uvicorn",
-                "backend.main:app",
-                "--host", "0.0.0.0",
-                "--port", str(port),
-            ],
-            cwd=str(ROOT),
-        )
+        # Keep the main thread alive until the user hits Ctrl+C
+        while True:
+            time.sleep(1)
+            if backend_proc.poll() is not None:
+                print("❌ Backend stopped unexpectedly.")
+                break
+            if frontend_proc.poll() is not None:
+                print("❌ Frontend stopped unexpectedly.")
+                break
     except KeyboardInterrupt:
-        # User pressed Ctrl+C while waiting on uvicorn process.
-        print("\n👋  Launcher interrupted by user.")
-
+        print("\n🛑 Stopping both servers...")
+    finally:
+        try:
+            backend_proc.terminate()
+            frontend_proc.terminate()
+        except:
+            pass
+        backend_proc.wait()
+        frontend_proc.wait()
+        print("✅ Servers completely stopped.")
 
 if __name__ == "__main__":
-    os.chdir(ROOT)
-
-    flags = set(sys.argv[1:])
-
-    # Always build if dist doesn't exist
-    if not DIST_DIR.is_dir():
-        print("⚠  No frontend build found. Building now...")
-        build_frontend()
-    elif "--build" in flags or "--dev" in flags:
-        build_frontend()
-
-    start_server()
+    main()

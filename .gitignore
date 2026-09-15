@@ -43,6 +43,14 @@ Thumbs.db
 
 # Models (optional - large files)
 *.keras
+*.pkl
+
+# Local tooling and evaluation outputs
+.bob/
+*.xlsx
+
+# Python bytecode
+__pycache__/
 
 # Temporary files
 *.tmp

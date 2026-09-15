@@ -41,3 +41,7 @@ SENSOR_COLS = [f"sensor_{i}" for i in range(1, 22)]
 ALERT_INFO_THRESHOLD = 60
 ALERT_WARNING_THRESHOLD = 30
 ALERT_CRITICAL_THRESHOLD = 15
+
+# --- Mission window ---
+MISSION_NEXT_CYCLE = int(os.getenv("MISSION_NEXT_CYCLE", "40"))   # cycles until next mission
+MIN_RUL_FOR_MISSION = int(os.getenv("MIN_RUL_FOR_MISSION", "20")) # minimum RUL to be READY
