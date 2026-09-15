@@ -176,6 +176,27 @@ async def get_maintenance_plan() -> str:
 
 
 # ---------------------------------------------------------------------------
+# Tool 5 — get_service_history
+# ---------------------------------------------------------------------------
+@mcp.tool(
+    description=(
+        "Return the maintenance service history for a single engine. "
+        "Records are sorted most-recent-first and include the service date, "
+        "type (e.g. 'Hot Section Inspection'), components serviced, "
+        "technician notes, and the cycle count at the time of service."
+    )
+)
+async def get_service_history(engine_id: int) -> str:
+    """
+    Call GET /api/engine/{engine_id}/service-history and return the records.
+
+    Args:
+        engine_id: Numeric engine ID (e.g. 1, 42).
+    """
+    return await _get(f"/api/engine/{engine_id}/service-history")
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":

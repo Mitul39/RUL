@@ -15,7 +15,7 @@ import {
     Tooltip,
     XAxis, YAxis,
 } from 'recharts';
-import { addEngineNote, deleteEngineNote, fetchEngineDetail, fetchEngineNotes, getExplanation } from '../api';
+import { addEngineNote, deleteEngineNote, fetchEngineDetail, fetchEngineNotes, getExplanation, getServiceHistory } from '../api';
 import HealthBadge from '../components/HealthBadge';
 import RULGauge from '../components/RULGauge';
 import { usePredictions } from '../PredictionContext';
@@ -32,6 +32,8 @@ export default function EngineDetail() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [copilot, setCopilot] = useState(null);
   const [copilotLoading, setCopilotLoading] = useState(false);
+  const [serviceHistory, setServiceHistory] = useState([]);
+  const [serviceHistoryOpen, setServiceHistoryOpen] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -65,6 +67,14 @@ export default function EngineDetail() {
       .then(setCopilot)
       .catch(() => setCopilot(null))
       .finally(() => setCopilotLoading(false));
+  }, [id]);
+
+  // Load service history (skip for uploaded engines)
+  useEffect(() => {
+    if (id.startsWith('upload_')) return;
+    getServiceHistory(id)
+      .then(setServiceHistory)
+      .catch(() => setServiceHistory([]));
   }, [id]);
 
   const handleAddNote = async () => {
@@ -186,6 +196,11 @@ export default function EngineDetail() {
           <button className="filter-btn" onClick={() => setNotesOpen(!notesOpen)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <MessageSquarePlus size={14} /> Notes {notes.length > 0 && <span className="badge-count">{notes.length}</span>}
           </button>
+          {!id.startsWith('upload_') && (
+            <button className="filter-btn" onClick={() => setServiceHistoryOpen(!serviceHistoryOpen)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              🔧 Service History {serviceHistory.length > 0 && <span className="badge-count">{serviceHistory.length}</span>}
+            </button>
+          )}
           <button className="filter-btn" onClick={handleExportEngine} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Download size={14} /> Export
           </button>
@@ -226,6 +241,54 @@ export default function EngineDetail() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Service History Panel */}
+      {serviceHistoryOpen && !id.startsWith('upload_') && (
+        <div className="notes-panel fade-in" style={{ marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 10, letterSpacing: '0.05em' }}>
+            SERVICE HISTORY
+          </div>
+          {serviceHistory.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: 12 }}>
+              No service history on record for this engine.
+            </p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                    {['Date', 'Type', 'Cycle', 'Components', 'Notes'].map(h => (
+                      <th key={h} style={{ textAlign: 'left', padding: '4px 10px', color: 'var(--text-muted)', fontWeight: 600 }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {serviceHistory.map(rec => (
+                    <tr key={rec.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
+                        {new Date(rec.date).toLocaleDateString()}
+                      </td>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
+                        {rec.type}
+                      </td>
+                      <td style={{ padding: '6px 10px', textAlign: 'right' }}>
+                        {rec.cycle_at_service}
+                      </td>
+                      <td style={{ padding: '6px 10px', color: 'var(--text-muted)' }}>
+                        {(rec.components_serviced || []).join(', ')}
+                      </td>
+                      <td style={{ padding: '6px 10px', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                          title={rec.technician_notes}>
+                        {rec.technician_notes}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
@@ -372,17 +435,22 @@ export default function EngineDetail() {
                     borderRadius: 8,
                   }}
                 />
-                {sensorKeys.map((s, i) => (
-                  <Line
-                    key={s}
-                    type="monotone"
-                    dataKey={s}
-                    stroke={COLORS[i % COLORS.length]}
-                    strokeWidth={1.5}
-                    dot={false}
-                    name={s.replace('_', ' ')}
-                  />
-                ))}
+                {sensorKeys.map((s, i) => {
+                  // Annotate with component name if the copilot response carries it
+                  const annotated = copilot?.top_sensors?.find(ts => ts.startsWith(s + ' ') || ts === s);
+                  const displayName = annotated || s.replace('_', ' ');
+                  return (
+                    <Line
+                      key={s}
+                      type="monotone"
+                      dataKey={s}
+                      stroke={COLORS[i % COLORS.length]}
+                      strokeWidth={1.5}
+                      dot={false}
+                      name={displayName}
+                    />
+                  );
+                })}
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -433,17 +501,21 @@ export default function EngineDetail() {
                     borderRadius: 8,
                   }}
                 />
-                {cumdegSensors.map((s, i) => (
-                  <Line
-                    key={s}
-                    type="monotone"
-                    dataKey={s}
-                    stroke={COLORS[i % COLORS.length]}
-                    strokeWidth={1.5}
-                    dot={false}
-                    name={s.replace('_', ' ') + ' cumdeg'}
-                  />
-                ))}
+                {cumdegSensors.map((s, i) => {
+                  const annotated = copilot?.top_sensors?.find(ts => ts.startsWith(s + ' ') || ts === s);
+                  const displayName = annotated ? annotated + ' cumdeg' : s.replace('_', ' ') + ' cumdeg';
+                  return (
+                    <Line
+                      key={s}
+                      type="monotone"
+                      dataKey={s}
+                      stroke={COLORS[i % COLORS.length]}
+                      strokeWidth={1.5}
+                      dot={false}
+                      name={displayName}
+                    />
+                  );
+                })}
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -76,8 +76,9 @@ Adjust the absolute paths to match your machine.
 |------|-------------|
 | `get_fleet_readiness` | Fleet-wide mission readiness summary (total / ready / at_risk / not_ready / ready_pct) plus per-engine status list |
 | `get_engine_readiness(engine_id)` | Readiness status for a single engine — READY / AT_RISK / NOT_READY with margin details |
-| `explain_engine(engine_id)` | Natural-language explanation of an engine's readiness, including the top degraded sensors identified by the ML model |
+| `explain_engine(engine_id)` | Natural-language explanation of an engine's readiness, including the top degraded sensors and at-risk subsystems identified by the ML model, plus last service event |
 | `get_maintenance_plan` | Prioritised maintenance plan for all non-ready engines, ranked by urgency, with recommended actions (Immediate Overhaul / Priority Inspection / Schedule Inspection) |
+| `get_service_history(engine_id)` | Full maintenance service history for a single engine — service date, type, components serviced, technician notes, and cycle count at time of service |
 
 ---
 

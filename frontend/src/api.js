@@ -189,3 +189,9 @@ export async function getMaintenancePlan() {
   if (!res.ok) throw new Error('Failed to fetch maintenance plan');
   return res.json();
 }
+
+export async function getServiceHistory(engineId) {
+  const res = await fetch(`${API_BASE}/engine/${engineId}/service-history`);
+  if (!res.ok) throw new Error(`Failed to fetch service history for engine ${engineId}`);
+  return res.json();
+}

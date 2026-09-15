@@ -1,12 +1,17 @@
 """Copilot routes — mission readiness, per-engine explanation, maintenance plan."""
+from __future__ import annotations
+
 from fastapi import APIRouter, HTTPException
 
 from backend.mission import get_readiness
 from backend.copilot_service import generate_explanation
 from backend.data_simulator import get_fleet_status, get_engine_detail
+from backend.component_mapping import get_component, label_sensor
 
 router = APIRouter(prefix="/api/copilot", tags=["copilot"])
 
+
+# ── Internal helpers ──────────────────────────────────────────────────────────
 
 def _top_sensors_from_detail(detail: dict) -> list[str]:
     """
@@ -27,6 +32,59 @@ def _top_sensors_from_detail(detail: dict) -> list[str]:
     # Fallback: use attention weights (high weight = important timestep, not sensor,
     # so we cannot directly label sensors this way — return empty in that case)
     return []
+
+
+def _annotate_sensors(top_sensors: list[str]) -> tuple[list[str], list[str]]:
+    """
+    Given a list of raw sensor names, return:
+    - annotated_sensors : list of ``"sensor_N (Component)"`` labels (or plain
+                          ``"sensor_N"`` for unmapped sensors)
+    - at_risk_components: deduplicated list of mapped component names,
+                          preserving the order of first appearance.
+                          Empty if all sensors are unmapped.
+    """
+    annotated: list[str] = []
+    components_seen: list[str] = []
+    for s in top_sensors:
+        label = label_sensor(s)
+        annotated.append(label)
+        comp = get_component(s)
+        if comp != "Unmapped" and comp not in components_seen:
+            components_seen.append(comp)
+    return annotated, components_seen
+
+
+def _get_service_context(engine_id: str, current_cycle: int) -> tuple[int | None, str | None]:
+    """
+    Look up the most recent service record for *engine_id* and return
+    ``(cycles_since_last_service, last_service_type)``.
+
+    Returns ``(None, None)`` if:
+    - No service records exist for this engine, or
+    - MongoDB is unavailable (degrades gracefully).
+    """
+    try:
+        from backend.config import MONGODB_COLLECTION_SERVICE_RECORDS
+        from backend.database import get_collection
+
+        try:
+            eid = int(engine_id)
+        except (ValueError, TypeError):
+            eid = engine_id
+
+        col = get_collection(MONGODB_COLLECTION_SERVICE_RECORDS)
+        latest = col.find_one(
+            {"engine_id": eid},
+            {"_id": 0, "cycle_at_service": 1, "type": 1},
+            sort=[("cycle_at_service", -1)],
+        )
+        if latest is None:
+            return None, None
+
+        cycles_since = max(0, current_cycle - int(latest["cycle_at_service"]))
+        return cycles_since, latest.get("type")
+    except Exception:  # noqa: BLE001
+        return None, None
 
 
 # ── /api/copilot/readiness ────────────────────────────────────────────────────
@@ -93,6 +151,7 @@ async def explain_engine(engine_id: str):
     """
     Natural-language readiness explanation for a single engine.
     Uses the same detail record as /api/engine/{id}/detail.
+    Enriched with service-history context and sensor→component annotations.
     """
     detail = get_engine_detail(engine_id)
     if detail is None:
@@ -108,21 +167,32 @@ async def explain_engine(engine_id: str):
         confidence_std=confidence_std,
     )
 
-    top_sensors = _top_sensors_from_detail(detail)
+    # Sensor degradation + component annotation
+    raw_top_sensors = _top_sensors_from_detail(detail)
+    annotated_sensors, at_risk_components = _annotate_sensors(raw_top_sensors)
+
+    # Service history context (optional — degrades to None/None if unavailable)
+    cycles_since_last_service, last_service_type = _get_service_context(engine_id, current_cycle)
 
     explanation = generate_explanation(
         engine_id=engine_id,
         rul=rul,
         health_probs=health_probs,
-        top_sensors=top_sensors,
+        top_sensors=annotated_sensors,
         readiness=readiness,
+        cycles_since_last_service=cycles_since_last_service,
+        last_service_type=last_service_type,
+        at_risk_components=at_risk_components if at_risk_components else None,
     )
 
     return {
         "engine_id": engine_id,
         "explanation": explanation,
         "readiness": readiness,
-        "top_sensors": top_sensors,
+        "top_sensors": annotated_sensors,     # annotated: "sensor_3 (HPC)"
+        "at_risk_components": at_risk_components,
+        "cycles_since_last_service": cycles_since_last_service,
+        "last_service_type": last_service_type,
     }
 
 
@@ -163,6 +233,11 @@ async def maintenance_plan():
         else:  # AT_RISK
             recommended_action = "Schedule Inspection"
 
+        # Service context for maintenance plan entries
+        cycles_since_last_service, last_service_type = _get_service_context(
+            str(eng["engine_id"]), current_cycle
+        )
+
         # Short explanation (no cumdeg lookup needed here — keep it light)
         explanation = generate_explanation(
             engine_id=eng["engine_id"],
@@ -170,6 +245,8 @@ async def maintenance_plan():
             health_probs=health_probs,
             top_sensors=[],
             readiness=readiness,
+            cycles_since_last_service=cycles_since_last_service,
+            last_service_type=last_service_type,
         )
 
         candidates.append({
@@ -182,6 +259,8 @@ async def maintenance_plan():
             "cycles_to_mission": readiness["cycles_to_mission"],
             "fails_before_mission": readiness["fails_before_mission"],
             "health_status": eng.get("health_status", "Unknown"),
+            "cycles_since_last_service": cycles_since_last_service,
+            "last_service_type": last_service_type,
         })
 
     # Sort: most urgent (highest urgency_score) first
