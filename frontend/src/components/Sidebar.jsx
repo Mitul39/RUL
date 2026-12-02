@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Plane, BarChart3, Upload, Bell, Cpu,
+  LayoutDashboard, BarChart3, Upload, Bell, Cpu,
   ChevronLeft, ChevronRight, Activity, Sliders, Calendar,
   ShieldCheck, ClipboardList
 } from 'lucide-react';
@@ -31,8 +31,6 @@ export default function Sidebar({ collapsed, onToggle }) {
         width: collapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-width)',
         background: 'var(--bg-sidebar)',
         borderRight: '1px solid var(--border-subtle)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
         zIndex: 100,
         display: 'flex',
         flexDirection: 'column',
@@ -40,45 +38,45 @@ export default function Sidebar({ collapsed, onToggle }) {
         overflow: 'hidden',
       }}
     >
-      {/* Logo */}
+      {/* Brand */}
       <div
         style={{
-          padding: collapsed ? '20px 16px' : '20px 22px',
+          padding: collapsed ? '18px 16px' : '18px 18px',
           borderBottom: '1px solid var(--border-subtle)',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
-          minHeight: '72px',
+          gap: '10px',
+          minHeight: '68px',
         }}
       >
         <div
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 'var(--radius-sm)',
-            background: 'var(--gradient-primary)',
+            width: 32,
+            height: 32,
+            borderRadius: '8px',
+            background: '#101828',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
           }}
         >
-          <Activity size={20} color="#fff" />
+          <Activity size={17} color="#FFFFFF" strokeWidth={2} />
         </div>
         {!collapsed && (
           <div style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
-            <div style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: '1rem', lineHeight: 1.2 }}>
+            <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
               RUL Dashboard
             </div>
-            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400, marginTop: 1 }}>
               C-MAPSS Predictive
             </div>
           </div>
         )}
       </div>
 
-      {/* Nav */}
-      <nav style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      {/* Navigation */}
+      <nav style={{ flex: 1, padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto' }}>
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.path === '/'
@@ -89,25 +87,26 @@ export default function Sidebar({ collapsed, onToggle }) {
             <NavLink
               key={item.path}
               to={item.path}
+              title={collapsed ? item.label : undefined}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: collapsed ? '11px 16px' : '11px 14px',
-                borderRadius: 'var(--radius-sm)',
-                color: isActive ? 'var(--accent-primary-light)' : 'var(--text-secondary)',
-                background: isActive ? 'var(--accent-glow)' : 'transparent',
-                border: isActive ? '1px solid rgba(99, 102, 241, 0.15)' : '1px solid transparent',
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                gap: '10px',
+                padding: collapsed ? '9px' : '9px 12px',
+                borderRadius: '8px',
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                background: isActive ? '#F2F4F7' : 'transparent',
                 textDecoration: 'none',
-                fontSize: '0.85rem',
-                fontWeight: isActive ? 600 : 400,
+                fontSize: '0.83rem',
+                fontWeight: isActive ? 600 : 500,
                 transition: 'all var(--transition-fast)',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
-                  e.currentTarget.style.background = 'var(--bg-glass)';
+                  e.currentTarget.style.background = '#F9FAFB';
                   e.currentTarget.style.color = 'var(--text-primary)';
                 }
               }}
@@ -118,14 +117,19 @@ export default function Sidebar({ collapsed, onToggle }) {
                 }
               }}
             >
-              <item.icon size={18} style={{ flexShrink: 0 }} />
-              {!collapsed && item.label}
+              <item.icon
+                size={17}
+                strokeWidth={isActive ? 2 : 1.6}
+                color={isActive ? '#101828' : '#667085'}
+                style={{ flexShrink: 0 }}
+              />
+              {!collapsed && <span>{item.label}</span>}
             </NavLink>
           );
         })}
       </nav>
 
-      {/* Collapse btn */}
+      {/* Collapse button */}
       <div style={{ padding: '12px 10px', borderTop: '1px solid var(--border-subtle)' }}>
         <button
           onClick={onToggle}
@@ -133,22 +137,29 @@ export default function Sidebar({ collapsed, onToggle }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'flex-start',
-            gap: '10px',
-            padding: '10px 14px',
+            gap: '8px',
+            padding: '8px 12px',
             width: '100%',
-            background: 'none',
+            background: '#FFFFFF',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 'var(--radius-sm)',
+            borderRadius: '8px',
             color: 'var(--text-muted)',
             cursor: 'pointer',
-            fontSize: '0.8rem',
+            fontSize: '0.78rem',
+            fontWeight: 500,
             fontFamily: 'Inter, sans-serif',
             transition: 'all var(--transition-fast)',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--border-accent)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-subtle)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = '#F9FAFB';
+            e.currentTarget.style.color = 'var(--text-primary)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = '#FFFFFF';
+            e.currentTarget.style.color = 'var(--text-muted)';
+          }}
         >
-          {collapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /> Collapse</>}
+          {collapsed ? <ChevronRight size={15} /> : <><ChevronLeft size={15} /> Collapse</>}
         </button>
       </div>
     </aside>

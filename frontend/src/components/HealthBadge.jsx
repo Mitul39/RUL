@@ -1,19 +1,21 @@
 export default function HealthBadge({ status }) {
   const cls = status.toLowerCase();
-  const dot = (
-    <span
-      style={{
-        width: 6,
-        height: 6,
-        borderRadius: '50%',
-        background: `var(--color-${cls})`,
-        display: 'inline-block',
-      }}
-    />
-  );
+  const dotColor =
+    cls === 'healthy' ? 'var(--color-healthy-ring)' :
+    cls === 'warning' ? 'var(--color-warning-ring)' :
+    'var(--color-critical-ring)';
+
   return (
     <span className={`health-badge ${cls}`} id={`health-badge-${cls}`}>
-      {dot}
+      <span
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: dotColor,
+          display: 'inline-block',
+        }}
+      />
       {status}
     </span>
   );

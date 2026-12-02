@@ -65,10 +65,10 @@ export default function UploadPredict() {
         id="upload-zone"
         style={{ marginBottom: 24, opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto' }}
       >
-        <Upload size={40} style={{ color: 'var(--accent-primary-light)', marginBottom: 12 }} />
+        <Upload size={36} strokeWidth={1.5} style={{ color: 'var(--accent-primary)', marginBottom: 12 }} />
         <h3>{displayName || 'Drop your C-MAPSS file here'}</h3>
         <p>{displayName
-          ? `${(displaySize / 1024).toFixed(1)} KB${loading ? ' — predicting…' : ' — click "Predict" to run'}`
+          ? `${(displaySize / 1024).toFixed(1)} KB${loading ? ' — predicting…' : ' — click "Predict RUL" to run'}`
           : 'or click to browse  ·  .txt or .csv  ·  Space-separated, 26 columns'}</p>
         <input
           ref={inputRef}

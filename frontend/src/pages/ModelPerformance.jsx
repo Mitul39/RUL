@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 import { fetchModelMetrics } from '../api';
 
-const DS_COLORS = { FD001: '#6366f1', FD002: '#22c55e', FD003: '#f59e0b', FD004: '#ef4444' };
+const DS_COLORS = { FD001: '#7EA6F7', FD002: '#5CC99B', FD003: '#F28EC8', FD004: '#F4A964' };
 const ALL_DS = ['FD001', 'FD002', 'FD003', 'FD004'];
 
 export default function ModelPerformance() {
@@ -98,14 +98,17 @@ export default function ModelPerformance() {
       {/* Metric cards */}
       <div className="metrics-row">
         {[
-          { val: overall.rmse, label: 'RMSE', sub: 'cycles' },
-          { val: overall.mae, label: 'MAE', sub: 'cycles' },
-          { val: overall.r2.toFixed(2), label: 'R²', sub: 'coefficient' },
-          { val: overall.nasa_score.toLocaleString(), label: 'NASA Score', sub: 'lower = better' },
+          { val: overall.rmse, label: 'RMSE', sub: 'cycles', pill: '-31.5% vs V1', cls: 'healthy' },
+          { val: overall.mae, label: 'MAE', sub: 'cycles', pill: 'mean error', cls: 'accent' },
+          { val: overall.r2.toFixed(2), label: 'R²', sub: 'coefficient', pill: '+12.5% vs V1', cls: 'healthy' },
+          { val: overall.nasa_score.toLocaleString(), label: 'NASA Score', sub: 'lower = better', pill: '-89.2% vs V1', cls: 'healthy' },
         ].map((m) => (
           <div key={m.label} className="metric-card fade-in" id={`metric-${m.label.toLowerCase()}`}>
+            <div className="stat-card-top" style={{ marginBottom: 8 }}>
+              <span className="stat-label">{m.label}</span>
+              <span className={`stat-pill ${m.cls}`}>{m.pill}</span>
+            </div>
             <div className="metric-value">{m.val}</div>
-            <div className="metric-label">{m.label}</div>
             <div className="metric-sub">{m.sub}</div>
           </div>
         ))}
@@ -233,8 +236,8 @@ export default function ModelPerformance() {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="range" tick={{ fontSize: 11 }} label={{ value: 'Abs Error (cycles)', position: 'insideBottom', offset: -4, fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 8 }} />
-              <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+              <Tooltip contentStyle={{ background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 8 }} />
+              <Bar dataKey="count" fill="#7EA6F7" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function RULGauge({ rul, size = 90 }) {
+export default function RULGauge({ rul, size = 80 }) {
   const [animatedRul, setAnimatedRul] = useState(0);
   const animRef = useRef(null);
 
   const maxRul = 125;
-  const pct = Math.min(rul / maxRul, 1);
-  const radius = (size - 12) / 2;
+  const pct = Math.min(Math.max(rul, 0) / maxRul, 1);
+  const radius = (size - 10) / 2;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - pct);
 
   const color =
-    rul > 60 ? 'var(--color-healthy)' :
-    rul > 30 ? 'var(--color-warning)' :
-    'var(--color-critical)';
-
-  const glowColor =
-    rul > 60 ? 'var(--color-healthy-glow)' :
-    rul > 30 ? 'var(--color-warning-glow)' :
-    'var(--color-critical-glow)';
+    rul > 60 ? 'var(--color-healthy-ring)' :
+    rul > 30 ? 'var(--color-warning-ring)' :
+    'var(--color-critical-ring)';
 
   useEffect(() => {
-    let start = 0;
-    const duration = 800;
+    const duration = 600;
     const startTime = performance.now();
 
     const animate = (now) => {
@@ -42,26 +36,23 @@ export default function RULGauge({ rul, size = 90 }) {
   return (
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        {/* Background ring */}
         <circle
           cx={size / 2} cy={size / 2} r={radius}
           fill="none"
-          stroke="var(--border-subtle)"
-          strokeWidth="5"
+          stroke="#F2F4F7"
+          strokeWidth="4.5"
         />
-        {/* Value ring */}
         <circle
           cx={size / 2} cy={size / 2} r={radius}
           fill="none"
           stroke={color}
-          strokeWidth="5"
+          strokeWidth="4.5"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
           style={{
-            transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
-            filter: `drop-shadow(0 0 6px ${glowColor})`,
+            transition: 'stroke-dashoffset 0.65s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         />
       </svg>
@@ -76,11 +67,11 @@ export default function RULGauge({ rul, size = 90 }) {
         }}
       >
         <span
+          className="tabular-nums"
           style={{
-            fontFamily: 'Outfit, sans-serif',
-            fontWeight: 800,
+            fontWeight: 600,
             fontSize: size * 0.24,
-            color: color,
+            color: 'var(--text-primary)',
             lineHeight: 1,
           }}
         >
@@ -88,9 +79,10 @@ export default function RULGauge({ rul, size = 90 }) {
         </span>
         <span
           style={{
-            fontSize: size * 0.1,
+            fontSize: size * 0.11,
             color: 'var(--text-muted)',
-            fontWeight: 500,
+            fontWeight: 400,
+            marginTop: 2,
           }}
         >
           cycles

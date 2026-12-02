@@ -167,28 +167,26 @@ export default function EngineDetail() {
   });
   const cumdegDownsampled = cumdegData.filter((_, i) => i % step === 0 || i === cumdegData.length - 1);
 
-  const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+  const COLORS = ['#7EA6F7', '#5CC99B', '#F28EC8', '#F4A964', '#9E77ED', '#36BFFA'];
 
   return (
     <div className="fade-in">
       {/* Header */}
       <div className="detail-header">
         <button className="back-btn" onClick={() => navigate(id.startsWith('upload_') ? '/upload' : '/')} id="back-to-fleet">
-          <ArrowLeft size={16} /> {id.startsWith('upload_') ? 'Predictions' : 'Fleet'}
+          <ArrowLeft size={15} /> {id.startsWith('upload_') ? 'Predictions' : 'Fleet'}
         </button>
         <div style={{ flex: 1 }}>
           <h1 style={{
-            fontSize: '1.5rem',
-            fontWeight: 800,
-            background: 'var(--gradient-primary)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
+            fontSize: '1.6rem',
+            fontWeight: 400,
+            color: 'var(--text-primary)',
+            letterSpacing: '-0.025em',
           }}>
             Engine {id.startsWith('upload_') ? id.split('_').pop() : data.engine_id}
-            {id.startsWith('upload_') && <span style={{ fontSize: '0.8rem', fontWeight: 500, opacity: 0.7 }}> (Uploaded)</span>}
+            {id.startsWith('upload_') && <span style={{ fontSize: '0.8rem', fontWeight: 400, color: 'var(--text-muted)' }}> (Uploaded)</span>}
           </h1>
-          <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginTop: 2 }}>
             Dataset {data.dataset} · {data.cycles} cycles
           </div>
         </div>
@@ -390,8 +388,8 @@ export default function EngineDetail() {
               <AreaChart data={rulHistory}>
                 <defs>
                   <linearGradient id="rulGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#7EA6F7" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="#7EA6F7" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -399,15 +397,15 @@ export default function EngineDetail() {
                 <YAxis domain={[0, 130]} tick={{ fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-light)',
+                    background: '#FFFFFF',
+                    border: '1px solid #EAECF0',
                     borderRadius: 8,
                   }}
                 />
-                <ReferenceLine y={60} stroke="var(--color-healthy)" strokeDasharray="5 5" opacity={0.5} />
-                <ReferenceLine y={30} stroke="var(--color-warning)" strokeDasharray="5 5" opacity={0.5} />
-                <ReferenceLine y={15} stroke="var(--color-critical)" strokeDasharray="5 5" opacity={0.5} />
-                <Area type="monotone" dataKey="rul" stroke="#6366f1" fill="url(#rulGrad)" strokeWidth={2} dot={false} />
+                <ReferenceLine y={60} stroke="var(--color-healthy-ring)" strokeDasharray="5 5" opacity={0.65} />
+                <ReferenceLine y={30} stroke="var(--color-warning-ring)" strokeDasharray="5 5" opacity={0.65} />
+                <ReferenceLine y={15} stroke="var(--color-critical-ring)" strokeDasharray="5 5" opacity={0.65} />
+                <Area type="monotone" dataKey="rul" stroke="#7EA6F7" fill="url(#rulGrad)" strokeWidth={2.2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -470,13 +468,13 @@ export default function EngineDetail() {
                 <YAxis tick={{ fontSize: 10 }} />
                 <Tooltip
                   contentStyle={{
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-light)',
+                    background: '#FFFFFF',
+                    border: '1px solid #EAECF0',
                     borderRadius: 8,
                   }}
                   formatter={(val) => [val.toFixed(4), 'Attention']}
                 />
-                <Bar dataKey="weight" fill="#6366f1" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="weight" fill="#7EA6F7" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

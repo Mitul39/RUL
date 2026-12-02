@@ -4,9 +4,9 @@ import { fetchTimeline, scheduleMaintenance, deleteMaintenance } from '../api';
 
 const MAINT_TYPES = ['Inspection', 'Repair', 'Overhaul'];
 const MAINT_COLORS = {
-  Inspection: '#3b82f6',
-  Repair: '#8b5cf6',
-  Overhaul: '#ec4899',
+  Inspection: '#7EA6F7',
+  Repair: '#5CC99B',
+  Overhaul: '#F4A964',
 };
 
 const ROW_HEIGHT = 38;
@@ -76,15 +76,15 @@ export default function MaintenanceTimeline() {
       .attr('transform', `translate(0,${MARGIN.top - 10})`)
       .call(d3.axisTop(xScale).ticks(10).tickFormat(d => `${d}`))
       .call(g => g.select('.domain').remove())
-      .call(g => g.selectAll('.tick line').attr('stroke', 'rgba(255,255,255,0.06)').attr('y2', chartHeight - MARGIN.top - MARGIN.bottom + 10).attr('stroke-dasharray', '2,4'))
-      .call(g => g.selectAll('.tick text').attr('fill', '#64748b').attr('font-size', '10px'));
+      .call(g => g.selectAll('.tick line').attr('stroke', 'rgba(16,24,40,0.06)').attr('y2', chartHeight - MARGIN.top - MARGIN.bottom + 10).attr('stroke-dasharray', '2,4'))
+      .call(g => g.selectAll('.tick text').attr('fill', '#98A2B3').attr('font-size', '10px'));
 
     // X axis label
     g.append('text')
       .attr('x', (MARGIN.left + width - MARGIN.right) / 2)
       .attr('y', chartHeight - 8)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', '#667085')
       .attr('font-size', '11px')
       .text('Cycles');
 
@@ -94,7 +94,7 @@ export default function MaintenanceTimeline() {
       .call(d3.axisLeft(yScale).tickSize(0))
       .call(g => g.select('.domain').remove())
       .call(g => g.selectAll('.tick text')
-        .attr('fill', '#94a3b8')
+        .attr('fill', '#475467')
         .attr('font-size', '11px')
         .attr('font-weight', 500)
         .text(d => `#${d}`));
@@ -115,7 +115,7 @@ export default function MaintenanceTimeline() {
       .attr('width', width - MARGIN.left - MARGIN.right)
       .attr('height', yScale.bandwidth())
       .attr('rx', 4)
-      .attr('fill', 'rgba(255,255,255,0.015)')
+      .attr('fill', '#F9FAFB')
       .attr('cursor', 'pointer')
       .on('click', (event, d) => {
         const [mx] = d3.pointer(event, svgEl.node());
@@ -131,17 +131,17 @@ export default function MaintenanceTimeline() {
         setShowModal(true);
       });
 
-    // Elapsed life bar (grey)
+    // Elapsed life bar (light grey)
     rows.append('rect')
       .attr('x', d => xScale(0))
       .attr('y', d => yScale(d.engine_id) + yScale.bandwidth() * 0.2)
       .attr('width', d => Math.max(0, xScale(d.current_cycle) - xScale(0)))
       .attr('height', yScale.bandwidth() * 0.6)
       .attr('rx', 3)
-      .attr('fill', 'rgba(148, 163, 184, 0.25)')
+      .attr('fill', '#E4E7EC')
       .attr('pointer-events', 'none');
 
-    // Remaining life bar (green→yellow→red gradient based on RUL)
+    // Remaining life bar (pastel green→amber→red based on RUL)
     rows.append('rect')
       .attr('x', d => xScale(d.current_cycle))
       .attr('y', d => yScale(d.engine_id) + yScale.bandwidth() * 0.2)
@@ -149,21 +149,21 @@ export default function MaintenanceTimeline() {
       .attr('height', yScale.bandwidth() * 0.6)
       .attr('rx', 3)
       .attr('fill', d => {
-        if (d.rul < 15) return 'rgba(239, 68, 68, 0.35)';
-        if (d.rul < 30) return 'rgba(245, 158, 11, 0.30)';
-        if (d.rul < 60) return 'rgba(245, 158, 11, 0.20)';
-        return 'rgba(34, 197, 94, 0.20)';
+        if (d.rul < 15) return 'rgba(240, 122, 115, 0.35)';
+        if (d.rul < 30) return 'rgba(244, 169, 100, 0.34)';
+        if (d.rul < 60) return 'rgba(244, 169, 100, 0.22)';
+        return 'rgba(92, 201, 155, 0.28)';
       })
       .attr('pointer-events', 'none');
 
-    // Predicted failure line (red dashed)
+    // Predicted failure line (muted red dashed)
     rows.append('line')
       .attr('x1', d => xScale(d.predicted_failure_cycle))
       .attr('x2', d => xScale(d.predicted_failure_cycle))
       .attr('y1', d => yScale(d.engine_id) + 2)
       .attr('y2', d => yScale(d.engine_id) + yScale.bandwidth() - 2)
-      .attr('stroke', '#ef4444')
-      .attr('stroke-width', 2)
+      .attr('stroke', '#F07A73')
+      .attr('stroke-width', 1.75)
       .attr('stroke-dasharray', '4,3')
       .attr('pointer-events', 'none');
 
@@ -172,8 +172,8 @@ export default function MaintenanceTimeline() {
       .attr('cx', d => xScale(d.current_cycle))
       .attr('cy', d => yScale(d.engine_id) + yScale.bandwidth() / 2)
       .attr('r', 4)
-      .attr('fill', '#f1f5f9')
-      .attr('stroke', '#0c1020')
+      .attr('fill', '#101828')
+      .attr('stroke', '#FFFFFF')
       .attr('stroke-width', 1.5)
       .attr('pointer-events', 'none');
 
@@ -182,9 +182,9 @@ export default function MaintenanceTimeline() {
       .attr('x', d => xScale(d.predicted_failure_cycle) + 6)
       .attr('y', d => yScale(d.engine_id) + yScale.bandwidth() / 2 + 4)
       .attr('fill', d => {
-        if (d.rul < 15) return '#ef4444';
-        if (d.rul < 30) return '#f59e0b';
-        return '#64748b';
+        if (d.rul < 15) return '#B42318';
+        if (d.rul < 30) return '#B54708';
+        return '#667085';
       })
       .attr('font-size', '9px')
       .attr('font-weight', 600)
@@ -285,40 +285,32 @@ export default function MaintenanceTimeline() {
       {/* Stats Bar */}
       <div className="stats-bar">
         <div className="stat-card">
-          <div className="stat-icon accent">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <div className="stat-card-top">
+            <span className="stat-label">Scheduled Tasks</span>
+            <span className="stat-pill accent">Active</span>
           </div>
-          <div>
-            <div className="stat-value">{totalScheduled}</div>
-            <div className="stat-label">Scheduled Tasks</div>
-          </div>
+          <div className="stat-value">{totalScheduled}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon critical">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div className="stat-card-top">
+            <span className="stat-label">Critical Engines</span>
+            <span className="stat-pill critical">Urgent</span>
           </div>
-          <div>
-            <div className="stat-value">{criticalCount}</div>
-            <div className="stat-label">Critical Engines</div>
-          </div>
+          <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{criticalCount}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon warning">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div className="stat-card-top">
+            <span className="stat-label">Warning Engines</span>
+            <span className="stat-pill warning">Monitor</span>
           </div>
-          <div>
-            <div className="stat-value">{warningCount}</div>
-            <div className="stat-label">Warning Engines</div>
-          </div>
+          <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{warningCount}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon healthy">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div className="stat-card-top">
+            <span className="stat-label">Total Fleet</span>
+            <span className="stat-pill healthy">Tracked</span>
           </div>
-          <div>
-            <div className="stat-value">{timeline.length}</div>
-            <div className="stat-label">Total Fleet</div>
-          </div>
+          <div className="stat-value">{timeline.length}</div>
         </div>
       </div>
 
@@ -337,22 +329,22 @@ export default function MaintenanceTimeline() {
       </div>
 
       {/* Legend */}
-      <div className="card" style={{ marginBottom: 20, display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', padding: '12px 20px' }}>
-        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>LEGEND:</span>
+      <div className="card" style={{ marginBottom: 20, display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap', padding: '12px 20px' }}>
+        <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.04em' }}>LEGEND</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 24, height: 10, borderRadius: 2, background: 'rgba(148,163,184,0.25)' }} />
+          <div style={{ width: 22, height: 8, borderRadius: 2, background: '#E4E7EC' }} />
           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Elapsed Life</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 24, height: 10, borderRadius: 2, background: 'rgba(34,197,94,0.20)' }} />
+          <div style={{ width: 22, height: 8, borderRadius: 2, background: 'rgba(92,201,155,0.28)' }} />
           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Remaining Life</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 2, height: 14, borderLeft: '2px dashed #ef4444' }} />
+          <div style={{ width: 2, height: 14, borderLeft: '2px dashed #F07A73' }} />
           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Predicted Failure</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#f1f5f9', border: '1.5px solid #0c1020' }} />
+          <div style={{ width: 9, height: 9, borderRadius: '50%', background: '#101828', border: '1.5px solid #FFFFFF' }} />
           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Current Cycle</span>
         </div>
         {MAINT_TYPES.map(t => (

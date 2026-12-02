@@ -109,8 +109,16 @@ export default function FleetDashboard() {
   return (
     <div className="fade-in">
       <div className="page-header">
-        <h1>Fleet Overview</h1>
-        <p>Real-time monitoring of all turbofan engines — C-MAPSS V2 Ensemble</p>
+        <div>
+          <h1>Fleet Overview</h1>
+          <p>Real-time monitoring of all turbofan engines — C-MAPSS V2 Ensemble</p>
+        </div>
+        <div className="page-header-meta">
+          <span className="tabular-nums">{engines.length} of {data.engines.length} shown</span>
+          <button className="filter-btn" onClick={handleExportCSV} title="Export fleet as CSV">
+            <Download size={14} /> Export CSV
+          </button>
+        </div>
       </div>
 
       <StatsBar summary={data.summary} />
@@ -118,10 +126,10 @@ export default function FleetDashboard() {
       <div className="controls-bar">
         <div style={{ position: 'relative' }}>
           <Search
-            size={16}
+            size={15}
             style={{
               position: 'absolute',
-              left: 12,
+              left: 11,
               top: '50%',
               transform: 'translateY(-50%)',
               color: 'var(--text-muted)',
@@ -133,35 +141,35 @@ export default function FleetDashboard() {
             placeholder="Search engine ID or dataset…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ paddingLeft: 36 }}
+            style={{ paddingLeft: 34 }}
           />
         </div>
 
-        {filters.map((f) => (
-          <button
-            key={f}
-            className={`filter-btn ${filter === f ? 'active' : ''}`}
-            onClick={() => setFilter(f)}
-            id={`filter-${f}`}
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
+        <div className="segmented-tabs">
+          {filters.map((f) => (
+            <button
+              key={f}
+              className={`filter-btn ${filter === f ? 'active' : ''}`}
+              onClick={() => setFilter(f)}
+              id={`filter-${f}`}
+              style={filter === f ? undefined : { background: 'transparent', borderColor: 'transparent', boxShadow: 'none' }}
+            >
+              {f.charAt(0).toUpperCase() + f.slice(1)}
+            </button>
+          ))}
+        </div>
 
         <select
           className="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
           id="sort-select"
+          style={{ marginLeft: 'auto' }}
         >
           <option value="rul-asc">RUL ↑ Most Critical</option>
           <option value="rul-desc">RUL ↓ Healthiest</option>
           <option value="id">Engine ID</option>
         </select>
-
-        <button className="filter-btn" onClick={handleExportCSV} title="Export fleet as CSV" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Download size={14} /> Export CSV
-        </button>
       </div>
 
       <div className="engine-grid">

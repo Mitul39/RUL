@@ -97,45 +97,40 @@ export default function ReadinessDashboard() {
       {/* Summary bar */}
       <div className="stats-bar" style={{ marginBottom: 20 }}>
         <div className="stat-card fade-in fade-in-delay-1" id="stat-total-readiness">
-          <div className="stat-icon accent"><Shield size={20} /></div>
-          <div>
-            <div className="stat-value">{fleet_summary.total}</div>
-            <div className="stat-label">Total Engines</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Total Engines</span>
+            <span className="stat-pill accent">Fleet</span>
           </div>
+          <div className="stat-value">{fleet_summary.total}</div>
         </div>
         <div className="stat-card fade-in fade-in-delay-2" id="stat-ready">
-          <div className="stat-icon healthy"><CheckCircle size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--color-healthy)' }}>{fleet_summary.ready}</div>
-            <div className="stat-label">Ready</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Ready</span>
+            <span className="stat-pill healthy">OK</span>
           </div>
+          <div className="stat-value" style={{ color: 'var(--color-healthy)' }}>{fleet_summary.ready}</div>
         </div>
         <div className="stat-card fade-in fade-in-delay-3" id="stat-at-risk">
-          <div className="stat-icon warning"><AlertTriangle size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{fleet_summary.at_risk}</div>
-            <div className="stat-label">At Risk</div>
+          <div className="stat-card-top">
+            <span className="stat-label">At Risk</span>
+            <span className="stat-pill warning">Review</span>
           </div>
+          <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{fleet_summary.at_risk}</div>
         </div>
         <div className="stat-card fade-in fade-in-delay-4" id="stat-not-ready">
-          <div className="stat-icon critical"><XCircle size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{fleet_summary.not_ready}</div>
-            <div className="stat-label">Not Ready</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Not Ready</span>
+            <span className="stat-pill critical">Hold</span>
           </div>
+          <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{fleet_summary.not_ready}</div>
         </div>
-        <div className="stat-card fade-in fade-in-delay-5" id="stat-ready-pct">
-          <div className="stat-icon accent">
-            <span style={{ fontFamily: 'Outfit', fontWeight: 800, fontSize: '1rem' }}>%</span>
+        <div className="stat-card fade-in fade-in-delay-4" id="stat-ready-pct">
+          <div className="stat-card-top">
+            <span className="stat-label">Ready Rate</span>
+            <span className="stat-pill healthy">%</span>
           </div>
-          <div>
-            <div
-              className="stat-value"
-              style={{ color: fleet_summary.ready_pct >= 70 ? 'var(--color-healthy)' : fleet_summary.ready_pct >= 40 ? 'var(--color-warning)' : 'var(--color-critical)' }}
-            >
-              {fleet_summary.ready_pct}
-            </div>
-            <div className="stat-label">Ready %</div>
+          <div className="stat-value" style={{ color: fleet_summary.ready_pct >= 70 ? 'var(--color-healthy)' : fleet_summary.ready_pct >= 40 ? 'var(--color-warning)' : 'var(--color-critical)' }}>
+            {fleet_summary.ready_pct}%
           </div>
         </div>
       </div>

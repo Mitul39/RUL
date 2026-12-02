@@ -137,25 +137,25 @@ export default function MaintenancePlan() {
       {/* Summary bar */}
       <div className="stats-bar" style={{ marginBottom: 20 }}>
         <div className="stat-card fade-in fade-in-delay-1">
-          <div className="stat-icon critical"><XCircle size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{immediateCount}</div>
-            <div className="stat-label">Immediate Overhaul</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Immediate Overhaul</span>
+            <span className="stat-pill critical">Priority 1</span>
           </div>
+          <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{immediateCount}</div>
         </div>
         <div className="stat-card fade-in fade-in-delay-2">
-          <div className="stat-icon warning"><AlertTriangle size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{priorityCount}</div>
-            <div className="stat-label">Priority Inspection</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Priority Inspection</span>
+            <span className="stat-pill warning">Priority 2</span>
           </div>
+          <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{priorityCount}</div>
         </div>
         <div className="stat-card fade-in fade-in-delay-3">
-          <div className="stat-icon accent"><Wrench size={20} /></div>
-          <div>
-            <div className="stat-value" style={{ color: 'var(--accent-primary-light)' }}>{scheduleCount}</div>
-            <div className="stat-label">Schedule Inspection</div>
+          <div className="stat-card-top">
+            <span className="stat-label">Schedule Inspection</span>
+            <span className="stat-pill accent">Planned</span>
           </div>
+          <div className="stat-value">{scheduleCount}</div>
         </div>
       </div>
 

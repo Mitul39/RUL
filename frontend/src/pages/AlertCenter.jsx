@@ -102,14 +102,26 @@ export default function AlertCenter() {
 
       {/* Summary cards */}
       <div className="stats-bar" style={{ marginBottom: 20 }}>
-        <div className="stat-card" style={{ borderLeft: '3px solid var(--color-critical)' }}>
-          <div><div className="stat-value" style={{ color: 'var(--color-critical)' }}>{counts.critical}</div><div className="stat-label">Critical</div></div>
+        <div className="stat-card" style={{ borderLeft: '3px solid var(--color-critical-ring)' }}>
+          <div className="stat-card-top">
+            <span className="stat-label">Critical</span>
+            <span className="stat-pill critical">Urgent</span>
+          </div>
+          <div className="stat-value" style={{ color: 'var(--color-critical)' }}>{counts.critical}</div>
         </div>
-        <div className="stat-card" style={{ borderLeft: '3px solid var(--color-warning)' }}>
-          <div><div className="stat-value" style={{ color: 'var(--color-warning)' }}>{counts.warning}</div><div className="stat-label">Warning</div></div>
+        <div className="stat-card" style={{ borderLeft: '3px solid var(--color-warning-ring)' }}>
+          <div className="stat-card-top">
+            <span className="stat-label">Warning</span>
+            <span className="stat-pill warning">Monitor</span>
+          </div>
+          <div className="stat-value" style={{ color: 'var(--color-warning)' }}>{counts.warning}</div>
         </div>
-        <div className="stat-card" style={{ borderLeft: '3px solid var(--color-info)' }}>
-          <div><div className="stat-value" style={{ color: 'var(--color-info)' }}>{counts.info}</div><div className="stat-label">Info</div></div>
+        <div className="stat-card" style={{ borderLeft: '3px solid var(--pastel-blue)' }}>
+          <div className="stat-card-top">
+            <span className="stat-label">Info</span>
+            <span className="stat-pill accent">Notice</span>
+          </div>
+          <div className="stat-value" style={{ color: 'var(--color-info)' }}>{counts.info}</div>
         </div>
       </div>
 

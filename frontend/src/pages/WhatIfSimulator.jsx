@@ -243,29 +243,29 @@ export default function WhatIfSimulator() {
         <div className="chart-card">
           <h3>Simulation Results</h3>
           
-          <div style={{ display: 'flex', gap: 24, marginBottom: 20, padding: '16px', background: 'var(--bg-card-hover)', borderRadius: '8px' }}>
+          <div style={{ display: 'flex', gap: 24, marginBottom: 20, padding: '14px 18px', background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
             <div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Original Final RUL</div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 3 }}>Original Final RUL</div>
+              <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                 {origFinal !== null ? origFinal.toFixed(1) : '—'}
               </div>
             </div>
             <div style={{ width: '1px', background: 'var(--border-subtle)' }} />
             <div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Simulated Final RUL</div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 700, color: simFinal !== null && simFinal < origFinal ? 'var(--color-critical)' : 'var(--color-healthy)' }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 3 }}>Simulated Final RUL</div>
+              <div className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 600, color: simFinal !== null && simFinal < origFinal ? 'var(--color-critical)' : 'var(--color-healthy)' }}>
                 {simFinal !== null ? simFinal.toFixed(1) : '—'}
               </div>
             </div>
             <div style={{ width: '1px', background: 'var(--border-subtle)' }} />
             <div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Delta</div>
-              <div style={{ 
-                fontSize: '1.4rem', 
-                fontWeight: 700, 
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 3 }}>Delta</div>
+              <div className="tabular-nums" style={{ 
+                fontSize: '1.5rem', 
+                fontWeight: 600, 
                 color: diff < 0 ? 'var(--color-critical)' : diff > 0 ? 'var(--color-healthy)' : 'var(--text-primary)'
               }}>
-                {diff !== null ? (diff > 0 ? `+${diff}` : diff) : '—'} cycles
+                {diff !== null ? (diff > 0 ? `+${diff}` : diff) : '—'} <span style={{ fontSize: '0.82rem', fontWeight: 400, color: 'var(--text-muted)' }}>cycles</span>
               </div>
             </div>
           </div>
@@ -274,30 +274,30 @@ export default function WhatIfSimulator() {
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="origGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#94a3b8" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="#94a3b8" stopOpacity={0.0} />
+                  <stop offset="0%" stopColor="#98A2B3" stopOpacity={0.14} />
+                  <stop offset="100%" stopColor="#98A2B3" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="simGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity={0.0} />
+                  <stop offset="0%" stopColor="#7EA6F7" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="#7EA6F7" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="cycle" tick={{ fontSize: 11 }} />
               <YAxis domain={[0, 130]} tick={{ fontSize: 11 }} />
               <Tooltip
-                contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 8 }}
+                contentStyle={{ background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 8 }}
               />
               <Legend verticalAlign="top" height={36}/>
               
-              <ReferenceLine x={startCycle} stroke="var(--accent-primary-light)" strokeDasharray="3 3" label={{ value: 'Injection', position: 'insideTopLeft', fill: 'var(--accent-primary-light)', fontSize: 11 }} />
-              <ReferenceLine y={30} stroke="var(--color-warning)" strokeDasharray="5 5" opacity={0.3} />
+              <ReferenceLine x={startCycle} stroke="#4F7DF3" strokeDasharray="3 3" label={{ value: 'Injection', position: 'top', fill: '#4F7DF3', fontSize: 11 }} />
+              <ReferenceLine y={30} stroke="#F4A964" strokeDasharray="5 5" opacity={0.55} />
 
               <Area 
                 type="monotone" 
                 dataKey="OriginalRUL" 
                 name="Baseline Forecast"
-                stroke="#94a3b8" 
+                stroke="#98A2B3" 
                 fill="url(#origGrad)" 
                 strokeWidth={2} 
                 dot={false} 
@@ -308,11 +308,11 @@ export default function WhatIfSimulator() {
                   type="monotone" 
                   dataKey="SimulatedRUL" 
                   name="What-If Forecast"
-                  stroke="#6366f1" 
+                  stroke="#7EA6F7" 
                   fill="url(#simGrad)" 
-                  strokeWidth={3} 
+                  strokeWidth={2.5} 
                   dot={false}
-                  activeDot={{ r: 6 }}
+                  activeDot={{ r: 5, fill: '#4F7DF3' }}
                 />
               )}
             </AreaChart>

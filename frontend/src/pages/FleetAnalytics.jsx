@@ -16,8 +16,8 @@ import {
 } from 'recharts';
 import { fetchEngineDetail, fetchFleetAnalytics, fetchFleetStatus } from '../api';
 
-const COLORS_PIE = ['#22c55e', '#f59e0b', '#ef4444'];
-const COMPARE_COLORS = ['#6366f1', '#22c55e', '#f59e0b'];
+const COLORS_PIE = ['#5CC99B', '#F4A964', '#F28EC8'];
+const COMPARE_COLORS = ['#7EA6F7', '#5CC99B', '#F4A964'];
 
 export default function FleetAnalytics() {
   const [analytics, setAnalytics] = useState(null);
@@ -139,8 +139,8 @@ export default function FleetAnalytics() {
               />
               <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                 {distData.map((entry, i) => {
-                  const colors = ['#ef4444', '#f59e0b', '#f59e0b', '#22c55e', '#22c55e'];
-                  return <Cell key={i} fill={colors[i] || '#6366f1'} opacity={0.85} />;
+                  const colors = ['#F28EC8', '#F4A964', '#F4A964', '#5CC99B', '#7EA6F7'];
+                  return <Cell key={i} fill={colors[i] || '#7EA6F7'} opacity={0.9} />;
                 })}
               </Bar>
             </BarChart>
@@ -155,9 +155,11 @@ export default function FleetAnalytics() {
               <Pie
                 data={healthData}
                 cx="50%" cy="50%"
-                innerRadius={65}
-                outerRadius={100}
-                paddingAngle={3}
+                innerRadius={68}
+                outerRadius={98}
+                paddingAngle={2}
+                stroke="#FFFFFF"
+                strokeWidth={2}
                 dataKey="value"
                 label={({ name, value }) => `${name}: ${value}`}
               >
@@ -166,7 +168,7 @@ export default function FleetAnalytics() {
                 ))}
               </Pie>
               <Tooltip
-                contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 8 }}
+                contentStyle={{ background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 8 }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -181,10 +183,10 @@ export default function FleetAnalytics() {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip
-                contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 8 }}
+                contentStyle={{ background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 8 }}
               />
-              <Bar dataKey="avg_rul" fill="#6366f1" radius={[6, 6, 0, 0]} name="Avg RUL" />
-              <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} name="Engine Count" />
+              <Bar dataKey="avg_rul" fill="#7EA6F7" radius={[5, 5, 0, 0]} name="Avg RUL" />
+              <Bar dataKey="count" fill="#5CC99B" radius={[5, 5, 0, 0]} name="Engine Count" />
             </BarChart>
           </ResponsiveContainer>
         </div>
